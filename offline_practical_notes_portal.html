@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practical Archive</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0b1120;
+      color: #ffffff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(59,130,246,0.15), transparent 70%);
+      top: -200px;
+      left: -150px;
+      z-index: -1;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(168,85,247,0.12), transparent 70%);
+      bottom: -200px;
+      right: -150px;
+      z-index: -1;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 8%;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      background: rgba(11,17,32,0.75);
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: #60a5fa;
+    }
+
+    .hero {
+      padding: 80px 8% 50px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(96,165,250,0.1);
+      border: 1px solid rgba(96,165,250,0.2);
+      color: #93c5fd;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 24px auto 0;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      line-height: 1.7;
+    }
+
+    .main-layout {
+      width: min(1300px, 92%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 30px;
+      padding-bottom: 70px;
+    }
+
+    .panel {
+      background: rgba(15,23,42,0.7);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+
+    .upload-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .upload-subtitle {
+      color: #94a3b8;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 15px;
+      color: white;
+      font-size: 1rem;
+      transition: 0.25s ease;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(96,165,250,0.12);
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s ease;
+      margin-top: 8px;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(59,130,246,0.25);
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .notes-header h2 {
+      font-size: 1.8rem;
+    }
+
+    .notes-count {
+      color: #93c5fd;
+      background: rgba(96,165,250,0.1);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .note-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 24px;
+      transition: 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .note-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    }
+
+    .note-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(96,165,250,0.4);
+    }
+
+    .note-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .note-text {
+      color: #cbd5e1;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 20px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .download-btn,
+    .delete-btn {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s ease;
+    }
+
+    .download-btn {
+      background: rgba(59,130,246,0.12);
+      color: #93c5fd;
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+
+    .download-btn:hover {
+      background: rgba(59,130,246,0.2);
+    }
+
+    .delete-btn {
+      background: rgba(239,68,68,0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.18);
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: rgba(239,68,68,0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: #94a3b8;
+      border: 1px dashed rgba(255,255,255,0.08);
+      border-radius: 24px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 35px;
+      color: #64748b;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    @media (max-width: 980px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="logo-icon">P</div>
+      <div>
+        <div class="logo">PracticalArchive</div>
+        <div class="logo-sub">Academic Knowledge Management System</div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="nav-badge">Offline Ready</div>
+      <div class="nav-badge">Student Built</div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-tag">DIGITAL PRACTICAL MANAGEMENT PLATFORM</div>
+
+    <h1>
+      Organize, Archive & Share
+      <span>Practical Knowledge</span>
+    </h1>
+
+    <p>
+      A modern academic platform designed to help students upload, manage, and distribute practical notes, lab reports, viva questions, PDFs, and experiment resources through a clean offline-first experience.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat-card">
+        <h2 id="heroNotes">0</h2>
+        <span>Total Practicals</span>
+      </div>
+
+      <div class="stat-card">
+        <h2>100%</h2>
+        <span>Offline Accessible</span>
+      </div>
+
+      <div class="stat-card">
+        <h2>Fast</h2>
+        <span>Instant File Access</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="dashboard">
+
+    <aside class="sidebar glass-card">
+      <div class="section-top">
+        <div>
+          <h2>Upload Practical</h2>
+          <p>Add notes, experiments, reports and supporting documents.</p>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Practical Title</label>
+        <input type="text" id="title" placeholder="Physics: Verification of Ohm's Law" />
+      </div>
+
+      <div class="input-group">
+        <label>Subject Category</label>
+        <select id="category">
+          <option>Physics Laboratory</option>
+          <option>Chemistry Laboratory</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Notes Description</label>
+        <textarea id="description" placeholder="Write objective, apparatus, theory, procedure, observations, calculations and viva questions..."></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Attach Files</label>
+        <div class="upload-box-modern">
+          <input type="file" id="fileInput" />
+          <span>Upload PDF, DOC, Images or Reports</span>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveNote()">
+        Publish Practical
+      </button>
+
+      <div class="feature-box">
+        <h3>Project Highlights</h3>
+        <ul>
+          <li>Offline-first architecture</li>
+          <li>Browser local storage system</li>
+          <li>Responsive UI/UX design</li>
+          <li>Digital academic archive</li>
+          <li>File management support</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="content-area glass-card">
+
+      <div class="content-header">
+        <div>
+          <h2>Practical Library</h2>
+          <p>Access uploaded experiments and academic resources.</p>
+        </div>
+
+        <div class="header-actions">
+          <input type="text" id="searchInput" placeholder="Search practicals..." onkeyup="searchNotes()" />
+          <div class="notes-count" id="notesCount">0 Notes</div>
+        </div>
+      </div>
+
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <h3>PracticalArchive</h3>
+      <p>
+        Designed and developed as an academic project focused on improving accessibility and sharing of practical resources among students.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    let notes = JSON.parse(localStorage.getItem('practicalArchive')) || [];
+
+    function updateStats() {
+      document.getElementById('notesCount').innerText = `${notes.length} Notes`;
+      document.getElementById('heroNotes').innerText = notes.length;
+    }
+
+    function renderNotes(filteredNotes = notes) {
+      const grid = document.getElementById('notesGrid');
+      grid.innerHTML = '';
+
+      updateStats();
+
+      if (filteredNotes.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <h3>No Practicals Found</h3>
+            <p>Upload your first practical note to build your digital academic archive.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredNotes.forEach((note, index) => {
+        const card = document.createElement('div');
+        card.className = 'note-card';
+
+        let downloadButton = '';
+
+        if (note.fileData && note.fileName) {
+          downloadButton = `
+            <a href="${note.fileData}" download="${note.fileName}" class="download-btn">
+              Download
+            </a>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="subject-badge">${note.category}</div>
+          </div>
+
+          <div class="note-title">${note.title}</div>
+
+          <div class="note-text">${note.description}</div>
+
+          <div class="card-actions">
+            ${downloadButton}
+
+            <button class="delete-btn" onclick="deleteNote(${index})">
+              Remove
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function saveNote() {
+      const title = document.getElementById('title').value.trim();
+      const category = document.getElementById('category').value;
+      const description = document.getElementById('description').value.trim();
+      const fileInput = document.getElementById('fileInput');
+      const file = fileInput.files[0];
+
+      if (!title || !description) {
+        alert('Please complete all required fields.');
+        return;
+      }
+
+      if (file) {
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+          notes.unshift({
+            title,
+            category,
+            description,
+            fileName: file.name,
+            fileData: e.target.result
+          });
+
+          localStorage.setItem('practicalArchive', JSON.stringify(notes));
+          clearForm();
+          renderNotes();
+        };
+
+        reader.readAsDataURL(file);
+      } else {
+        notes.unshift({
+          title,
+          category,
+          description,
+          fileName: null,
+          fileData: null
+        });
+
+        localStorage.setItem('practicalArchive', JSON.stringify(notes));
+        clearForm();
+        renderNotes();
+      }
+    }
+
+    function deleteNote(index) {
+      if (confirm('Remove this practical note?')) {
+        notes.splice(index, 1);
+        localStorage.setItem('practicalArchive', JSON.stringify(notes));
+        renderNotes();
+      }
+    }
+
+    function searchNotes() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+
+      const filtered = notes.filter(note =>
+        note.title.toLowerCase().includes(query) ||
+        note.description.toLowerCase().includes(query) ||
+        note.category.toLowerCase().includes(query)
+      );
+
+      renderNotes(filtered);
+    }
+
+    function clearForm() {
+      document.getElementById('title').value = '';
+      document.getElementById('description').value = '';
+      document.getElementById('fileInput').value = '';
+    }
+
+    renderNotes();
+  </script>
+
+  <style>
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -2;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .logo-sub {
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-badge {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #cbd5e1;
+      font-size: 0.85rem;
+    }
+
+    .hero-tag {
+      color: #60a5fa;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg,#60a5fa,#a78bfa);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-stats {
+      margin-top: 50px;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      min-width: 200px;
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .stat-card h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .stat-card span {
+      color: #94a3b8;
+    }
+
+    .dashboard {
+      width: min(1450px, 94%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      padding-bottom: 60px;
+    }
+
+    .glass-card {
+      background: rgba(15,23,42,0.68);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+      border-radius: 32px;
+      padding: 32px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.28);
+    }
+
+    .section-top h2,
+    .content-header h2 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .section-top p,
+    .content-header p {
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    select {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 15px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .upload-box-modern {
+      border: 1px dashed rgba(96,165,250,0.35);
+      padding: 20px;
+      border-radius: 18px;
+      text-align: center;
+      background: rgba(96,165,250,0.04);
+    }
+
+    .upload-box-modern span {
+      display: block;
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 0.92rem;
+    }
+
+    .feature-box {
+      margin-top: 28px;
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .feature-box h3 {
+      margin-bottom: 14px;
+    }
+
+    .feature-box ul {
+      padding-left: 18px;
+      color: #cbd5e1;
+      line-height: 2;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #searchInput {
+      width: 250px;
+    }
+
+    .subject-badge {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(96,165,250,0.1);
+      color: #93c5fd;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 18px;
+    }
+
+    .footer {
+      width: min(1450px, 94%);
+      margin: auto;
+      margin-bottom: 40px;
+      padding: 35px;
+      border-radius: 28px;
+      background: rgba(15,23,42,0.68);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .footer p {
+      margin-top: 10px;
+      color: #94a3b8;
+      line-height: 1.7;
+      max-width: 800px;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .navbar {
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .hero h1 {
+        font-size: 3rem;
+      }
+
+      .glass-card {
+        padding: 24px;
+      }
+
+      .content-header {
+        align-items: flex-start;
+      }
+
+      #searchInput {
+        width: 100%;
+      }
+    }
+
+  </style>
+
+</body>
+</html>
